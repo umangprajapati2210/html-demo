@@ -1,25 +1,41 @@
-name: Deploy Website 
- 
-on: 
-  push: 
-    branches: 
-      - main 
- 
-jobs: 
-  deploy: 
-    runs-on: self-hosted 
- 
-    steps: 
-      - name: Checkout Repository 
-        uses: actions/checkout@v4 
- 
-      - name: Deploy Website 
-        run: | 
-          sudo rsync -av --delete \ 
-            --exclude='.git' \ 
-            --exclude='.github' \ 
-            ./ /var/www/html/ 
- 
-      - name: Restart Nginx 
-        run: | 
+name: Deploy Website
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Show Repository Files
+        run: |
+          echo "Current Directory:"
+          pwd
+          echo "Repository Contents:"
+          ls -la
+
+      - name: Deploy Website
+        run: |
+          sudo rsync -av --delete \
+            --exclude=".git" \
+            --exclude=".github" \
+            . /var/www/html/
+
+      - name: Set Permissions
+        run: |
+          sudo chown -R www-data:www-data /var/www/html
+          sudo chmod -R 755 /var/www/html
+
+      - name: Restart Nginx
+        run: |
           sudo systemctl restart nginx
+
+      - name: Verify Deployment
+        run: |
+          ls -la /var/www/html/
